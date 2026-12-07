@@ -31,9 +31,7 @@
     "test": "bun test --parallel",
     "bundle": "bun x --package bb-app@0.49.0 bb plugin build . && bun -e \"const f = 'dist/server.js.map'; await Bun.write(f, (await Bun.file(f).text()).replaceAll(process.cwd() + '/', '../../'))\"",
     "check:knip": "knip",
-    "check": "bun run format:check && bun run lint && tsc --noEmit && bun run check:knip",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "check": "bun fmt --check && bun run lint && tsc --noEmit && bun run check:knip",
     "lint": "oxlint --deny-warnings",
     "bench:voice": "bun scripts/voice-bench.ts"
   },
@@ -50,7 +48,6 @@
     "cron-parser": "5.5.0",
     "hono": "4.11.9",
     "knip": "6.45.1",
-    "oxfmt": "0.79.0",
     "oxlint": "1.94.0",
     "typescript": "7.0.2"
   },
@@ -65,5 +62,6 @@
       "icon": "AudioLines"
     },
     "server": "./server.ts"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }
