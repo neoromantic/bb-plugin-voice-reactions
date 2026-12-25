@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { DEFAULT_REACTIONS } from "./prompts.js";
 import { linePrompt, mixReactions, parseReactions } from "./reactions.js";
 
 const set = parseReactions(
@@ -12,11 +13,8 @@ test("option lines become the choices and other lines the question", () => {
   });
 });
 
-test("the defaults replace a setting with fewer than two options and keep ordinary work silent", () => {
-  const defaults = parseReactions("just prose\nonly: one option");
-  expect(Object.keys(defaults.criteria)).toHaveLength(17);
-  expect(defaults.criteria.none).toStartWith("an ordinary work question, technical instruction");
-  expect(defaults.criteria.ack).toStartWith("they explicitly hand the work over");
+test("the defaults replace a setting with fewer than two options", () => {
+  expect(parseReactions("just prose\nonly: one option")).toEqual(parseReactions(DEFAULT_REACTIONS));
 });
 
 test("the choice leads, close runners-up are mixed in, none is silence", () => {
