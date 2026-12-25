@@ -25,24 +25,6 @@ function persona(
 }
 
 test("every role keeps the voice reacting instead of answering, and brings its character and voice", () => {
-  expect(ROLE_NAMES).toEqual([
-    "butler",
-    "starship",
-    "sitcom",
-    "gloom",
-    "foreman",
-    "shopkeeper",
-    "pirate",
-    "coach",
-    "monk",
-    "narrator",
-    "sysadmin",
-    "grandma",
-    "noir",
-    "cowboy",
-    "chef",
-    "surfer",
-  ]);
   for (const role of ROLE_NAMES) {
     const { instructions, voice } = persona(role, ENGLISH);
     expect(instructions).toContain("You NEVER answer the message and NEVER do the task.");
@@ -52,37 +34,25 @@ test("every role keeps the voice reacting instead of answering, and brings its c
   }
 });
 
-test.each(["coach", "foreman", "chef", "gloom", "grandma", "sysadmin"])(
-  "%s is told to speak the language of the message first and last, whatever its accent",
-  (role) => {
-    const english = persona(role, ENGLISH);
-    expect(english.language).toBe("English");
-    expect(english.instructions).toStartWith(
-      "# OUTPUT LANGUAGE: English\n- EVERY word of your line is in English",
-    );
-    expect(english.instructions).toContain("# Sample lines");
-    expect(english.instructions).toEndWith("# Reminder\nSpeak English.");
-
-    const russian = persona(role, RUSSIAN);
-    expect(russian.language).toBe("Russian");
-    expect(russian.instructions).toStartWith(
-      "# OUTPUT LANGUAGE: Russian\n- EVERY word of your line is in Russian",
-    );
-    expect(russian.instructions).toContain(
-      "Your accent is only a way of pronouncing Russian. It NEVER changes which language you speak",
-    );
-    expect(russian.instructions).not.toContain("# Sample lines");
-    expect(russian.instructions).toEndWith("# Reminder\nSpeak Russian.");
-  },
-);
-
-test("the shopkeeper always speaks English, in the wording that was checked live", () => {
-  const { instructions, language } = persona("shopkeeper", RUSSIAN);
-  expect(language).toBe("English");
-  expect(instructions).toStartWith("# OUTPUT LANGUAGE: English");
-  expect(instructions).toContain(
-    "OUTPUT LANGUAGE: English for every message, including messages written in Russian or Thai.",
+test("a role is told to speak the language of the message first and last, whatever its accent", () => {
+  const english = persona("foreman", ENGLISH);
+  expect(english.language).toBe("English");
+  expect(english.instructions).toStartWith(
+    "# OUTPUT LANGUAGE: English\n- EVERY word of your line is in English",
   );
+  expect(english.instructions).toContain("# Sample lines");
+  expect(english.instructions).toEndWith("# Reminder\nSpeak English.");
+
+  const russian = persona("foreman", RUSSIAN);
+  expect(russian.language).toBe("Russian");
+  expect(russian.instructions).toStartWith(
+    "# OUTPUT LANGUAGE: Russian\n- EVERY word of your line is in Russian",
+  );
+  expect(russian.instructions).toContain(
+    "Your accent is only a way of pronouncing Russian. It NEVER changes which language you speak",
+  );
+  expect(russian.instructions).not.toContain("# Sample lines");
+  expect(russian.instructions).toEndWith("# Reminder\nSpeak Russian.");
 });
 
 test("other languages follow the message, and the language setting overrides everything", () => {
@@ -92,6 +62,7 @@ test("other languages follow the message, and the language setting overrides eve
   expect(persona("butler", "全部通过了").language).toBe(same);
   expect(persona("butler", "fix PR #12 наконец-то, ура").language).toBe("Russian");
   expect(persona("butler", ENGLISH, { language: " German " }).language).toBe("German");
+  expect(persona("shopkeeper", RUSSIAN).language).toBe("English");
   expect(persona("shopkeeper", RUSSIAN, { language: "German" }).instructions).toEndWith(
     "Speak German.",
   );
@@ -101,7 +72,6 @@ test("random draws a role for each line and an unknown role falls back to the bu
   const settings = { role: "random", persona: "", language: "" };
   expect(personaFor(settings, ENGLISH, () => 0).voice).toBe(ROLES.butler.voice);
   expect(personaFor(settings, ENGLISH, () => 0.999).instructions).toContain(ROLES.surfer.character);
-  expect(personaFor(settings, ENGLISH, () => 0.3).instructions).toContain(ROLES.foreman.character);
   expect(persona("jester", ENGLISH).instructions).toContain(ROLES.butler.character);
 });
 

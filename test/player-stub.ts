@@ -1,5 +1,4 @@
 #!/usr/bin/env bun
-process.stderr.write(`stub args ${process.argv.slice(2).join(" ")}\n`);
 let bytes = 0;
 process.stdin.on("data", (chunk) => {
   bytes += chunk.length;

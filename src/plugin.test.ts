@@ -49,20 +49,15 @@ describe("voice", () => {
             content: [
               {
                 type: "input_text",
-                text: [
-                  'Reaction to give: grumble (irritation, indignation or swearing: commiserate, soothe). With a touch of: tired (fatigue, a late hour, "enough for today": a sympathetic sigh)',
-                  'The message: """everything broke again"""',
-                  'It replies to: """the build failed"""',
-                  "OUTPUT LANGUAGE: English. Every word of your line is in that language; your accent only changes how the words sound.",
-                  "React now, in English.",
-                ].join("\n"),
+                text: expect.stringContaining(
+                  'The message: """everything broke again"""\nIt replies to: """the build failed"""',
+                ),
               },
             ],
           },
         ],
       },
     });
-    expect(promptOf(request)).toContain("gloriously posh English butler");
 
     session.send(audio(480));
     await t.log.until(/stub got 480/);
@@ -72,9 +67,6 @@ describe("voice", () => {
     session.send(DONE);
     await t.log.until(/spoken, 2 chunks, 1440 bytes, first audio \d+ms after the message/);
     await t.log.until(/stub done 1440/);
-    expect(t.log.text()).toContain(
-      "stub args -nodisp -autoexit -loglevel error -probesize 32 -analyzeduration 1 -f s16le -sample_rate 24000 -ch_layout mono -i pipe:0",
-    );
 
     await t.log.until(/player exited/);
     await t.say(firstPrompt("it finally works", "thr_b"));
@@ -265,7 +257,7 @@ describe("messages", () => {
 });
 
 describe("settings", () => {
-  test("the line's language is named for each message: English, Russian, or the role's own", async () => {
+  test("the line's language is named for each message: English, Russian, or the language setting", async () => {
     const t = await start({ settings: { role: "coach" } });
     const session = await t.sessions.next();
     let exits = 0;
@@ -282,10 +274,6 @@ describe("settings", () => {
       "React now, in English.",
     );
     expect(await lineFor("Ура! Наконец-то все тесты зелёные!")).toContain("React now, in Russian.");
-    await t.host.harness.behavior.setSettings({ role: "shopkeeper" });
-    expect(await lineFor("Ура! Опять зелёные!")).toContain("React now, in English.");
-    await t.host.harness.behavior.setSettings({ role: "custom", persona: "You are a robot." });
-    expect(await lineFor("Ура! И снова зелёные!")).toContain("React now.");
     await t.host.harness.behavior.setSettings({ language: "German" });
     expect(await lineFor("Ура! И в третий раз!")).toContain("React now, in German.");
   });

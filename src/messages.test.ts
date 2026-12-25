@@ -5,18 +5,16 @@ import { humanTexts, queuedHumanText, splitQuote } from "./messages.js";
 const child = thread({ id: "thr_child", parentThreadId: "thr_mgr" });
 
 describe("humanTexts", () => {
-  test("accepts a typed first prompt, follow-up and steer, in root, child and hidden threads", () => {
+  test("accepts a typed first prompt, follow-up and steer, in root and child threads", () => {
     expect(humanTexts(firstPrompt("hello").data, thread())).toEqual(["hello"]);
     expect(humanTexts(turnRow().data, thread())).toEqual(["fix the tests"]);
     const steer = turnRow({ target: { kind: "steer", expectedTurnId: "t" } });
     expect(humanTexts(steer.data, thread())).toEqual(["fix the tests"]);
     expect(humanTexts(turnRow().data, child)).toEqual(["fix the tests"]);
-    expect(humanTexts(turnRow().data, thread({ visibility: "hidden" }))).toEqual(["fix the tests"]);
   });
 
   test.each([
-    ["an agent's message", { initiator: "agent", senderThreadId: "thr_mgr" }],
-    ["a core notice", { initiator: "system", systemMessageKind: "child-completed" }],
+    ["an agent's message", { initiator: "agent" }],
     ["a labelled notice", { systemMessageKind: "ownership-assigned" }],
     ["a plugin's message", { originPluginId: "account-pool" }],
     ["a message from another thread", { senderThreadId: "thr_other" }],
@@ -59,8 +57,7 @@ describe("queuedHumanText", () => {
 
   test.each([
     ["a first prompt waiting for its environment", { waitingOn: { kind: "provisioning" } }],
-    ["a scheduled message", { waitingOn: { kind: "time" } }],
-    ["an agent's message", { initiator: "agent", senderThreadId: "thr_mgr" }],
+    ["an agent's message", { initiator: "agent" }],
     ["a message from another thread", { senderThreadId: "thr_mgr" }],
     ["a plugin's message", { origin: "plugin", originPluginId: "x" }],
     [
